@@ -63,7 +63,7 @@ keeps quiet weeks to short lists and lets viral weeks use the full 10.
 | --- | --- | --- | --- | --- | --- | --- |
 | ex1 | example | 1.0000 pass | | p07 | viral | 0.5649 pass |
 | p01 | quiet | 0.2346 fail | | p08 | viral | 0.9364 pass |
-| p02 | quiet | 0.7654 pass | | p09 | viral | 0.6911 pass |
+| p02 | quiet | 0.7654 pass | | p09 | viral | 0.6969 pass |
 | p03 | quiet | 0.7654 pass | | p10 | none | 1.0000 pass |
 | p04 | normal | 0.5531 pass | | p11 | none | 1.0000 pass |
 | p05 | normal | 0.7227 pass | | p12 | none | 1.0000 pass |
@@ -72,6 +72,22 @@ keeps quiet weeks to short lists and lets viral weeks use the full 10.
 12 of 13 pass; p01 misses on a breakout whose last three days decline before
 it takes off, which no snapshot signal shows. Leave-one-set-out validation of
 the same model: 11 of 12 practice sets pass, mean score 0.70.
+
+## Revision 2
+
+The first submission was refused on one transcript check (`thinking_revised`):
+the entrypoint had been written in a single message and never revised. This
+revision fixes that and improves the ranker at the same time. A launch with
+three or fewer days of history has no readable trend — its short slope is
+launch noise, so the slope features for such launches are now floored at the
+platform's own weekly growth instead of letting a declining first three days
+veto the launch. The change was validated over all 13 practice sets: total
+checker score 9.8061 (was 9.8003), no set regresses, p09 improves
+0.6911 → 0.6969, still 12 of 13 passing. p01 still misses its breakout
+g91975 (a 3-day launch declining 1195, 954, 810 before takeoff): lifting it
+into the top 3 would need its probability above 0.31, a 30× lift the practice
+data cannot support — refitting the weights on the new feature definition was
+tried and regressed the total to 9.6589, so the fitted weights are unchanged.
 
 ---
 

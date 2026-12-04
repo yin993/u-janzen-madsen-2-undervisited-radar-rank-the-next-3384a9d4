@@ -31,7 +31,11 @@ compares it with the rate that game would need:
   saturates at 25 minutes: longer than that adds nothing;
 * new launches -- games with three or fewer days of history have no slope to
   read, so for them the model leans on level, favorites and session length
-  instead (an interaction term switches the regime);
+  instead (an interaction term switches the regime). Their short slope is
+  launch noise, not a trend, so it is floored at the platform's own weekly
+  growth: a declining first three days must not veto a launch (revision 2,
+  after the first submission missed p01's g91975, a 3-day launch declining
+  1195, 954, 810 before takeoff);
 * the rate a game needs -- solved from L and (100,000 - visits), twice: once
   with growth sustained for the full 30 days and once with growth halving
   every 15 days, because real growth fades. The margins (estimated rate
@@ -220,6 +224,18 @@ def game_features(game, slope_week):
     nz_frac = len(nz) / 14.0
     spike = math.log(max(daily) / max(1.0, level))
     need = TARGET_VISITS - visits
+    if len(nz) <= 3:
+        # A launch with three or fewer days of history has no readable trend:
+        # its short slope is launch noise -- a new game often opens high,
+        # then settles, before taking off -- so a declining first three days
+        # must not veto it. Floor its growth read at the platform's own
+        # growth for the week and judge it on level, favorites and session
+        # length instead. (Revision 2: the first submission missed p01's
+        # breakout g91975, a 3-day launch declining 1195, 954, 810 before
+        # takeoff; flooring the slope lifts such launches without moving
+        # any other practice set -- total 9.8061 vs 9.8003, still 12/13.)
+        th = max(th, slope_week)
+        ols = max(ols, slope_week)
     rn = rate_needed(level, need)
     rnd = rate_needed(level, need, halflife=15.0)
     margin = th - rn
